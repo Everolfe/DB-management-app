@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.github.everolfe.controller.TableManagerController"
+            style="-fx-background-color: #f5f5f5;"
+            padding="$x10">
+
+    <!-- Верхняя панель с кнопкой переподключения -->
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-background-color: #e8e8e8; -fx-padding: 10;">
+            <Button text="Переподключиться" onAction="#handleReconnect">
+                <tooltip>
+                    <Tooltip text="Переподключиться к базе данных"/>
+                </tooltip>
+            </Button>
+        </HBox>
+    </top>
+
+    <!-- Центральная панель -->
+    <center>
+        <VBox spacing="10">
+            <!-- Верхние секции (таблицы и колонки) -->
+            <HBox spacing="10" VBox.vgrow="NEVER">
+                <!-- Секция таблиц -->
+                <VBox spacing="5" style="-fx-background-color: white; -fx-border-color: #ddd; -fx-border-width: 1; -fx-border-radius: 5; -fx-padding: 5;" HBox.hgrow="ALWAYS">
+                    <Label text="📊 ТАБЛИЦЫ" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 5 0 5 0;"/>
+
+                    <!-- Тулбар таблиц -->
+                    <ToolBar fx:id="tablesToolbar" styleClass="tables-toolbar">
+                        <Button text="🔄 Обновить" onAction="#handleRefreshTables">
+                            <tooltip>
+                                <Tooltip text="Обновить список таблиц"/>
+                            </tooltip>
+                        </Button>
+                        <Separator orientation="VERTICAL"/>
+                        <Button text="➕ Создать таблицу" onAction="#handleCreateTable"/>
+                        <Button text="🗑️ Удалить таблицу" onAction="#handleDropTable"/>
+                        <Separator orientation="VERTICAL"/>
+                        <Button text="💾 Создать бэкап таблицы" onAction="#handleBackupTable"/>
+                        <Button text="📋 Бэкап структуры" onAction="#handleBackupStructure"/>
+                        <Button text="📊 Бэкап данных" onAction="#handleBackupData"/>
+                        <Separator orientation="VERTICAL"/>
+                        <Button text="📤 Экспорт таблицы" onAction="#handleExportTable"/>
+                        <Button text="📋 Экспорт структуры" onAction="#handleExportStructure"/>
+                    </ToolBar>
+
+                    <!-- Таблица с таблицами -->
+                    <TableView fx:id="tablesTableView" VBox.vgrow="ALWAYS" prefHeight="200">
+                        <columns>
+                            <TableColumn text="Схема" prefWidth="80">
+                                <cellValueFactory>
+                                    <PropertyValueFactory property="schema"/>
+                                </cellValueFactory>
+                            </TableColumn>
+                            <TableColumn text="Имя таблицы" prefWidth="150">
+                                <cellValueFactory>
+                                    <PropertyValueFactory property="name"/>
+                                </cellValueFactory>
+                            </TableColumn>
+                            <TableColumn text="Строк" prefWidth="80">
+                                <cellValueFactory>
+                                    <PropertyValueFactory property="rowCount"/>
+                                </cellValueFactory>
+                            </TableColumn>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <!-- Секция колонок -->
+                <VBox spacing="5" style="-fx-background-color: white; -fx-border-color: #ddd; -fx-border-width: 1; -fx-border-radius: 5; -fx-padding: 5;" HBox.hgrow="ALWAYS">
+                    <Label text="📋 КОЛОНКИ" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 5 0 5 0;"/>
+
+                    <!-- Тулбар колонок -->
+                    <ToolBar fx:id="columnsToolbar" styleClass="columns-toolbar">
+                        <Button text="➕ Добавить колонку" onAction="#handleAddColumn"/>
+                        <Button text="✏️ Переименовать колонку" onAction="#handleRenameColumn"/>
+                        <Button text="🗑️ Удалить колонку" onAction="#handleDropColumn"/>
+                    </ToolBar>
+
+                    <!-- Таблица с колонками -->
+                    <TableView fx:id="columnsTableView" VBox.vgrow="ALWAYS" prefHeight="200">
+                        <columns>
+                            <TableColumn text="Имя колонки" prefWidth="120">
+                                <cellValueFactory>
+                                    <PropertyValueFactory property="name"/>
+                                </cellValueFactory>
+                            </TableColumn>
+                            <TableColumn text="Тип данных" prefWidth="100">
+                                <cellValueFactory>
+                                    <PropertyValueFactory property="type"/>
+                                </cellValueFactory>
+                            </TableColumn>
+                            <TableColumn text="Null?" prefWidth="50">
+                                <cellValueFactory>
+                                    <PropertyValueFactory property="nullable"/>
+                                </cellValueFactory>
+                            </TableColumn>
+                            <TableColumn text="PK" prefWidth="40">
+                                <cellValueFactory>
+                                    <PropertyValueFactory property="primaryKey"/>
+                                </cellValueFactory>
+                            </TableColumn>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </HBox>
+
+            <!-- Секция данных таблицы -->
+            <VBox spacing="5" style="-fx-background-color: white; -fx-border-color: #ddd; -fx-border-width: 1; -fx-border-radius: 5; -fx-padding: 5;" VBox.vgrow="ALWAYS">
+                <Label text="📄 ДАННЫЕ ТАБЛИЦЫ" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 5 0 5 0;"/>
+
+                <!-- Панель информации о выбранной таблице -->
+                <HBox fx:id="tableInfoPanel" spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 5;">
+                    <Label text="Выбранная таблица: " style="-fx-font-weight: bold;"/>
+                    <Label fx:id="tableNameLabel" text="-" style="-fx-font-weight: bold; -fx-text-fill: blue;"/>
+                    <Label fx:id="rowCountLabel" style="-fx-font-style: italic;"/>
+                </HBox>
+
+                <!-- Тулбар данных -->
+                <ToolBar fx:id="dataToolbar" styleClass="data-toolbar">
+                    <Button text="➕ Добавить строку" onAction="#handleAddRow"/>
+                    <Button text="✏️ Редактировать строку" onAction="#handleEditRow"/>
+                    <Button text="🗑️ Удалить строку" onAction="#handleDeleteRow"/>
+                    <Button text="💾 Сохранить изменения" onAction="#handleSaveChanges"/>
+                    <Separator orientation="VERTICAL"/>
+                    <Button text="✅ Проверить все" onAction="#handleValidateAll" style="-fx-background-color: #4CAF50; -fx-text-fill: white;"/>
+                    <Button text="✅ Проверить строку" onAction="#handleValidateRow" style="-fx-background-color: #2196F3; -fx-text-fill: white;"/>
+                    <Button text="🔧 Исправить ошибки" onAction="#handleFixRowErrors" style="-fx-background-color: #FF9800; -fx-text-fill: white;"/>
+                </ToolBar>
+
+                <!-- Таблица с данными -->
+                <ScrollPane fitToWidth="true" fitToHeight="false" VBox.vgrow="ALWAYS" prefHeight="400">
+                    <TableView fx:id="dataTableView">
+                    </TableView>
+                </ScrollPane>
+            </VBox>
+        </VBox>
+    </center>
+
+</BorderPane>
